@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% block heading %}{{ cfg.plural }}{% endblock %}
+{% block content %}
+<div class="list-head">
+  {% if key == "products" %}<form method="get" class="inline-search"><input class="input" name="q" value="{{ request.GET.q }}" placeholder="Search products"><button class="btn btn--outline">Search</button></form>{% else %}<span></span>{% endif %}
+  <a class="btn btn--primary" href="{{ new_url }}">+ Add {{ cfg.title|lower }}</a>
+</div>
+<div class="card table-wrap"><table class="table">
+  <thead><tr>{% for c in cfg.cols %}<th>{{ c }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}<tr>
+    {% for c in r.cells %}<td>{% if c.img %}<img class="thumb-sm" src="{{ c.img }}" alt="">{% elif c.badge %}<span class="badge badge--{{ c.badge }}">{{ c.text }}</span>{% else %}{{ c.text }}{% endif %}</td>{% endfor %}
+    <td class="actions"><a class="btn btn--sm btn--outline" href="{{ r.edit }}">Edit</a>
+      <form method="post" action="{{ r.delete }}" data-confirm="Delete this {{ cfg.title|lower }}? This cannot be undone.">{% csrf_token %}<button class="btn btn--sm btn--danger">Delete</button></form></td>
+  </tr>{% empty %}<tr><td colspan="{{ cfg.cols|length|add:1 }}" class="muted center">Nothing here yet. Use “Add {{ cfg.title|lower }}” to create the first one.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

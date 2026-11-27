@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}Checkout - {{ company.name }}{% endblock %}
+{% block content %}
+<section class="container section">
+  <h1>Checkout</h1>
+  <div class="cart">
+    <form method="post" class="card form-card" novalidate>{% csrf_token %}
+      <h3>Delivery details</h3>
+      {{ form.non_field_errors }}
+      <div class="form-grid">
+        {% for f in form %}{% if f.name != "payment_method" %}
+        <div class="field {% if f.name == 'address' or f.name == 'notes' %}field--full{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+        {% endif %}{% endfor %}
+      </div>
+      <h3>Payment</h3>
+      <div class="radio-list">{% for r in form.payment_method %}<label class="radio">{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div>
+      <button class="btn btn--primary btn--lg btn--block">Place order · {{ cart.total|money }}</button>
+    </form>
+    <aside class="summary card">
+      <h3>Your items</h3>
+      {% for l in cart.lines %}<div class="mini-line"><span>{{ l.product.name }} × {{ l.qty }}</span><span>{{ l.total|money }}</span></div>{% endfor %}
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd>{{ cart.subtotal|money }}</dd></div>
+        {% if cart.discount %}<div><dt>Coupon ({{ cart.coupon.code }})</dt><dd>−{{ cart.discount|money }}</dd></div>{% endif %}
+        <div><dt>Shipping</dt><dd>{% if cart.shipping %}{{ cart.shipping|money }}{% else %}Free{% endif %}</dd></div>
+        <div class="totals__grand"><dt>Total</dt><dd>{{ cart.total|money }}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}

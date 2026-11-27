@@ -1,0 +1,38 @@
+{% load static store_tags %}<!doctype html>
+<html lang="en" data-theme="{{ theme.name }}" data-mode="{{ theme.mode }}" data-shape="{{ theme.shape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}{{ company.name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ company.tagline }}{% endblock %}">
+  <meta property="og:site_name" content="{{ company.name }}">
+  {% block og %}<meta property="og:title" content="{{ company.name }}"><meta property="og:description" content="{{ company.tagline }}"><meta property="og:image" content="{{ site_url }}{% static 'images/logo/logo-512.png' %}">{% endblock %}
+  {% if meta.domain_verification %}<meta name="facebook-domain-verification" content="{{ meta.domain_verification }}">{% endif %}
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/logo/logo-32.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'images/logo/logo-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block head %}{% endblock %}
+  {% if meta.pixel_id %}
+  <script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '{{ meta.pixel_id }}');
+  fbq('track', 'PageView', {}, {eventID: '{{ page_event_id }}'});
+  </script>
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ meta.pixel_id }}&ev=PageView&noscript=1" alt=""></noscript>
+  {% endif %}
+</head>
+<body>
+  {% include "partials/header.html" %}
+  {% if messages %}<div class="container flash-wrap">{% for m in messages %}<div class="flash flash--{{ m.tags }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}
+  <main id="main">{% block content %}{% endblock %}</main>
+  {% include "partials/footer.html" %}
+  {% include "partials/chat_widget.html" %}
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  {{ pending_events|json_script:"pending-events" }}
+  <script>window.SHOP_CFG = {minChars: {{ shop.search_min_chars }}, currency: "{{ shop.currency_symbol|escapejs }}"};</script>
+  <script src="{% static 'js/main.js' %}" defer></script>
+  <script src="{% static 'js/search.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block heading %}{% if obj %}Edit{% else %}New{% endif %} {{ cfg.title|lower }}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="card form-card form-card--wide" novalidate>{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="form-grid">{% for f in form %}
+    <div class="field {% if f.field.widget.input_type == 'checkbox' %}field--check{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% if f.help_text %}<small class="muted">{{ f.help_text }}</small>{% endif %}{% for e in f.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+  {% endfor %}</div>
+  <div class="form-actions"><button class="btn btn--primary">Save</button><a class="btn btn--ghost" href="{% url 'dash:crud_list' key %}">Cancel</a></div>
+</form>
+{% endblock %}

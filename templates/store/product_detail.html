@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static store_tags %}
+{% block title %}{{ p.name }} - {{ company.name }}{% endblock %}
+{% block meta_description %}{{ p.short_description|default:p.name }}{% endblock %}
+{% block og %}
+<meta property="og:type" content="product"><meta property="og:title" content="{{ p.name }}"><meta property="og:description" content="{{ p.short_description|default:p.name }}">
+<meta property="og:image" content="{{ p.cover_absolute_url }}"><meta property="product:price:amount" content="{{ p.pricing.final }}"><meta property="product:price:currency" content="{{ shop.currency_code }}">
+{% endblock %}
+{% block content %}
+{% with pr=p.pricing %}
+<section class="container section">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'store:home' %}">Home</a> / {% if p.category %}<a href="{{ p.category.get_absolute_url }}">{{ p.category.name }}</a> / {% endif %}<span>{{ p.name }}</span></nav>
+  <div class="pdp">
+    <div class="gallery" data-gallery>
+      <div class="gallery__stage" data-stage>
+        {% with first=media.0 %}
+          {% if first %}{% include "partials/media_stage.html" with m=first %}{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="">{% endif %}
+        {% endwith %}
+      </div>
+      {% if media|length > 1 %}
+      <div class="gallery__thumbs">
+        {% for m in media %}
+        <button class="thumb {% if forloop.first %}is-active{% endif %}" data-thumb data-kind="{{ m.kind }}" data-src="{{ m.src }}" data-embed="{{ m.embed_url }}" aria-label="Show {{ m.kind }} {{ forloop.counter }}">
+          <img src="{{ m.thumb }}" alt="{{ m.alt }}" loading="lazy">{% if m.kind == 'video' %}<span class="thumb__play">▶</span>{% endif %}
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="pdp__info">
+      <h1>{{ p.name }}</h1>
+      {% if p.sku %}<p class="muted">SKU: {{ p.sku }}</p>{% endif %}
+      <div class="price price--lg"><span class="price__now">{{ pr.final|money }}</span>{% if pr.has_discount %}<s class="price__old">{{ pr.original|money }}</s><span class="badge badge--sale">Save {{ pr.percent_off }}%{% if pr.label %} · {{ pr.label }}{% endif %}</span>{% endif %}</div>
+      {% if p.short_description %}<p class="lead">{{ p.short_description }}</p>{% endif %}
+      <p class="stock {% if p.stock == 0 %}stock--out{% elif p.stock <= shop.low_stock %}stock--low{% endif %}">
+        {% if p.stock == 0 %}Out of stock{% elif p.stock <= shop.low_stock %}Only {{ p.stock }} left{% else %}In stock{% endif %}
+      </p>
+      {% if p.in_stock %}
+      <div class="buy">
+        <div class="qty" data-qty><button type="button" data-qty-minus aria-label="Decrease">−</button><input type="number" value="1" min="1" max="{{ max_qty }}" data-qty-input aria-label="Quantity"><button type="button" data-qty-plus aria-label="Increase">+</button></div>
+        <button class="btn btn--primary btn--lg" data-add-to-cart data-url="{% url 'store:cart_add' p.pk %}" data-qty-source="[data-qty-input]">Add to cart</button>
+      </div>
+      {% endif %}
+      <ul class="trust"><li>Cash on delivery available</li>{% if shop.free_shipping_over %}<li>Free shipping over {{ shop.free_shipping_over|money }}</li>{% endif %}{% if company.phone %}<li>Questions? Call {{ company.phone }}</li>{% endif %}</ul>
+    </div>
+  </div>
+
+  {% if p.description %}
+  <div class="pdp__desc"><h2>Description</h2><div class="rich">{{ p.description|safe }}</div></div>
+  {% endif %}
+
+  {% if related %}
+  <div class="section__head"><h2>You may also like</h2>
+    <div class="carousel-ctrl"><button class="icon-btn" data-carousel-prev="rel" aria-label="Scroll left">‹</button><button class="icon-btn" data-carousel-next="rel" aria-label="Scroll right">›</button></div></div>
+  <div class="carousel" data-carousel="rel">{% for p in related %}<div class="carousel__item">{% include "partials/product_card.html" %}</div>{% endfor %}</div>
+  {% endif %}
+</section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"{{ p.name|escapejs }}","image":"{{ p.cover_absolute_url }}","description":"{{ p.short_description|default:p.name|escapejs }}","sku":"{{ p.sku|default:p.pk }}","offers":{"@type":"Offer","priceCurrency":"{{ shop.currency_code }}","price":"{{ pr.final }}","availability":"https://schema.org/{% if p.in_stock %}InStock{% else %}OutOfStock{% endif %}"}}</script>
+{% endwith %}
+{% endblock %}

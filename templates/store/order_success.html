@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}Order placed - {{ company.name }}{% endblock %}
+{% block content %}
+<section class="container section narrow">
+  <div class="card form-card center">
+    <h1>Thank you, {{ order.name }}!</h1>
+    <p class="lead">Order <strong>#{{ order.number }}</strong> is confirmed. We’ll contact you on {{ order.phone }} to arrange delivery.</p>
+    <div class="mini-lines">{% for i in order.items.all %}<div class="mini-line"><span>{{ i.name }} × {{ i.quantity }}</span><span>{{ i.line_total|money }}</span></div>{% endfor %}
+      <div class="mini-line"><strong>Total</strong><strong>{{ order.total|money }}</strong></div></div>
+    <a class="btn btn--primary" href="{% url 'store:products' %}">Continue shopping</a>
+  </div>
+</section>
+{% endblock %}

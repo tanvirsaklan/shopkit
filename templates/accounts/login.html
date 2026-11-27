@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in - {{ company.name }}{% endblock %}
+{% block content %}
+<section class="container section narrow"><div class="card form-card">
+  <h1>Log in</h1>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    {{ form.non_field_errors }}
+    <div class="field"><label for="{{ form.identifier.id_for_label }}">{{ form.identifier.label }}</label>{{ form.identifier }}{% for e in form.identifier.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+    <div class="field"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}{% for e in form.password.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+    <button class="btn btn--primary btn--block btn--lg">Log in</button>
+  </form>
+  <p class="muted center">New here? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+</div></section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}Your cart - {{ company.name }}{% endblock %}
+{% block content %}
+<section class="container section">
+  <h1>Your cart</h1>
+  {% if cart.lines %}
+  <div class="cart">
+    <div class="cart__lines">
+      {% for l in cart.lines %}
+      <div class="cart-line">
+        <a href="{{ l.product.get_absolute_url }}"><img src="{{ l.product.cover_url }}" alt="" width="84" height="84"></a>
+        <div class="cart-line__info"><a href="{{ l.product.get_absolute_url }}"><strong>{{ l.product.name }}</strong></a><div class="muted">{{ l.unit|money }} each</div></div>
+        <form method="post" action="{% url 'store:cart_update' l.product.pk %}" class="cart-line__qty">{% csrf_token %}
+          <input class="input" type="number" name="qty" min="1" max="{{ l.product.stock }}" value="{{ l.qty }}" onchange="this.form.submit()" aria-label="Quantity"></form>
+        <div class="cart-line__total">{{ l.total|money }}</div>
+        <form method="post" action="{% url 'store:cart_remove' l.product.pk %}">{% csrf_token %}<button class="icon-btn" aria-label="Remove {{ l.product.name }}">✕</button></form>
+      </div>
+      {% endfor %}
+    </div>
+    <aside class="summary card">
+      <h3>Order summary</h3>
+      <form method="post" action="{% url 'store:coupon' %}" class="coupon">{% csrf_token %}
+        {% if cart.coupon %}<span class="badge badge--ok">{{ cart.coupon.code }} applied</span><button class="btn btn--sm btn--outline" name="remove" value="1">Remove</button>
+        {% else %}<input class="input" name="code" placeholder="Coupon code" aria-label="Coupon code"><button class="btn btn--outline">Apply</button>{% endif %}
+      </form>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd>{{ cart.subtotal|money }}</dd></div>
+        {% if cart.discount %}<div><dt>Coupon discount</dt><dd>−{{ cart.discount|money }}</dd></div>{% endif %}
+        <div><dt>Shipping</dt><dd>{% if cart.shipping %}{{ cart.shipping|money }}{% else %}Free{% endif %}</dd></div>
+        <div class="totals__grand"><dt>Total</dt><dd>{{ cart.total|money }}</dd></div>
+      </dl>
+      <a class="btn btn--primary btn--block btn--lg" href="{% url 'store:checkout' %}">Checkout</a>
+      <a class="btn btn--ghost btn--block" href="{% url 'store:products' %}">Keep shopping</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty"><h3>Your cart is empty</h3><p>Add something you like and it will show up here.</p><a class="btn btn--primary" href="{% url 'store:products' %}">Browse products</a></div>
+  {% endif %}
+</section>
+{% endblock %}

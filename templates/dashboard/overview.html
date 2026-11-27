@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% load static store_tags %}
+{% block heading %}Sales overview{% endblock %}
+{% block content %}
+<div class="range"><a href="?days=7" {% if days == 7 %}class="is-active"{% endif %}>7 days</a><a href="?days=30" {% if days == 30 %}class="is-active"{% endif %}>30 days</a><a href="?days=90" {% if days == 90 %}class="is-active"{% endif %}>90 days</a><a href="?days=365" {% if days == 365 %}class="is-active"{% endif %}>1 year</a>
+</div>
+<div class="kpis">
+  <div class="kpi"><span>Revenue</span><strong>{{ data.kpi.revenue|money }}</strong></div>
+  <div class="kpi"><span>Orders</span><strong>{{ data.kpi.orders }}</strong></div>
+  <div class="kpi"><span>Average order</span><strong>{{ data.kpi.aov|money }}</strong></div>
+  <div class="kpi"><span>New customers</span><strong>{{ data.kpi.customers }}</strong></div>
+  <div class="kpi {% if data.kpi.pending %}kpi--alert{% endif %}"><span>Pending orders</span><strong>{{ data.kpi.pending }}</strong></div>
+</div>
+<div class="charts">
+  <div class="card chart chart--wide"><h3>Revenue &amp; orders</h3><div class="chart__box"><canvas id="c-revenue"></canvas></div></div>
+  <div class="card chart"><h3>Orders by status</h3><div class="chart__box"><canvas id="c-status"></canvas></div></div>
+  <div class="card chart"><h3>Top products by revenue</h3><div class="chart__box"><canvas id="c-top"></canvas></div></div>
+  <div class="card chart"><h3>Revenue by traffic source</h3><div class="chart__box"><canvas id="c-sources"></canvas></div></div>
+  <div class="card chart"><h3>Revenue by category</h3><div class="chart__box"><canvas id="c-cats"></canvas></div></div>
+</div>
+<div class="two-col">
+  <div class="card"><h3>Latest orders</h3>
+    <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>
+      {% for o in recent %}<tr><td><a href="{% url 'dash:order_detail' o.pk %}">{{ o.number }}</a></td><td>{{ o.name }}</td><td>{{ o.total|money }}</td><td><span class="badge">{{ o.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">No orders yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><h3>Low stock</h3>
+    <div class="table-wrap"><table class="table"><tbody>
+      {% for p in low_stock %}<tr><td><a href="{% url 'dash:product_edit' p.pk %}">{{ p.name }}</a></td><td><span class="badge {% if p.stock == 0 %}badge--out{% else %}badge--warn{% endif %}">{{ p.stock }} left</span></td></tr>
+      {% empty %}<tr><td class="muted">All products are well stocked.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{{ data|json_script:"dash-data" }}
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script src="{% static 'js/charts.js' %}" defer data-page="overview"></script>{% endblock %}

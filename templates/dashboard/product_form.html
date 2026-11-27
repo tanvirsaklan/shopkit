@@ -1,0 +1,64 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block heading %}{% if obj %}Edit product{% else %}New product{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css">{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="product-form" data-product-form novalidate>{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="card form-card form-card--wide">
+    <h3>Basics</h3>
+    <div class="form-grid">
+      {% for f in form %}{% if f.name != "description" and f.name != "is_active" and f.name != "is_featured" %}
+      <div class="field {% if f.name == 'name' or f.name == 'short_description' %}field--full{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+      {% endif %}{% endfor %}
+      <div class="field field--check"><label>{{ form.is_active }} Visible in store</label></div>
+      <div class="field field--check"><label>{{ form.is_featured }} Featured on home page</label></div>
+    </div>
+  </div>
+
+  <div class="card form-card form-card--wide">
+    <h3>Description</h3>
+    <p class="muted">Write the full product story: headings, lists, images, links. This is shown under the product on the store.</p>
+    <div id="editor" data-upload-url="{% url 'dash:upload_image' %}"></div>
+    {{ form.description }}
+    {% for e in form.description.errors %}<small class="error">{{ e }}</small>{% endfor %}
+  </div>
+
+  <div class="card form-card form-card--wide">
+    <h3>Images &amp; videos</h3>
+    <p class="muted">First image is the cover. Upload photos or videos, or paste a YouTube/Vimeo link. Lower “position” shows first.</p>
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+    <div id="media-rows" data-prefix="media">
+      {% for mf in formset %}
+      <div class="media-row" data-row>
+        {% for h in mf.hidden_fields %}{{ h }}{% endfor %}
+        {{ mf.non_field_errors }}
+        {% if mf.instance.pk and mf.instance.kind == 'image' and mf.instance.file %}<img class="thumb-sm" src="{{ mf.instance.file.url }}" alt="">{% elif mf.instance.pk %}<span class="thumb-sm thumb-sm--video">▶</span>{% endif %}
+        <div class="field"><label>Type</label>{{ mf.kind }}</div>
+        <div class="field"><label>File</label>{{ mf.file }}{% for e in mf.file.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+        <div class="field"><label>Or video link</label>{{ mf.video_url }}{% for e in mf.video_url.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+        <div class="field"><label>Alt text</label>{{ mf.alt }}</div>
+        <div class="field field--sm"><label>Position</label>{{ mf.position }}</div>
+        {% if mf.instance.pk %}<label class="check-row del">{{ mf.DELETE }} Remove</label>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <template id="media-empty">
+      <div class="media-row" data-row>
+        {% for h in formset.empty_form.hidden_fields %}{{ h }}{% endfor %}
+        <div class="field"><label>Type</label>{{ formset.empty_form.kind }}</div>
+        <div class="field"><label>File</label>{{ formset.empty_form.file }}</div>
+        <div class="field"><label>Or video link</label>{{ formset.empty_form.video_url }}</div>
+        <div class="field"><label>Alt text</label>{{ formset.empty_form.alt }}</div>
+        <div class="field field--sm"><label>Position</label>{{ formset.empty_form.position }}</div>
+        <button type="button" class="btn btn--sm btn--ghost" data-remove-row>Remove</button>
+      </div>
+    </template>
+    <button type="button" class="btn btn--outline" data-add-row>+ Add another image / video</button>
+  </div>
+
+  <div class="form-actions sticky-actions"><button class="btn btn--primary btn--lg">Save product</button><a class="btn btn--ghost" href="{% url 'dash:crud_list' 'products' %}">Cancel</a></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>{% endblock %}

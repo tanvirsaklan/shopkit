@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static store_tags %}
+{% block title %}{{ company.name }} - {{ company.tagline }}{% endblock %}
+{% block content %}
+<section class="hero-slider" data-hero aria-roledescription="carousel" aria-label="Highlights">
+  <div class="hero-track">
+    {% for b in banners %}
+    <div class="hero-slide" style="background-image:url('{{ b.image.url }}')">
+      <div class="hero-slide__shade"></div>
+      <div class="container hero-slide__in">
+        <h1>{{ b.title }}</h1>{% if b.subtitle %}<p>{{ b.subtitle }}</p>{% endif %}
+        {% if b.link %}<a class="btn btn--primary btn--lg" href="{{ b.link }}">{{ b.button_text|default:"Shop now" }}</a>{% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="hero-slide hero-slide--default">
+      <div class="container hero-slide__in">
+        <h1>{{ company.name }}</h1><p>{{ company.tagline }}</p>
+        <a class="btn btn--primary btn--lg" href="{% url 'store:products' %}">Shop now</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% if banners.count > 1 %}
+  <button class="hero-nav hero-nav--prev" data-hero-prev aria-label="Previous slide">‹</button>
+  <button class="hero-nav hero-nav--next" data-hero-next aria-label="Next slide">›</button>
+  <div class="hero-dots" data-hero-dots></div>
+  {% endif %}
+</section>
+
+{% if categories %}
+<section class="container section">
+  <div class="section__head"><h2>Shop by category</h2></div>
+  <div class="cat-grid">
+    {% for c in categories %}
+    <a class="cat-tile" href="{{ c.get_absolute_url }}">
+      {% if c.image %}<img src="{{ c.image.url }}" alt="" loading="lazy">{% else %}<span class="cat-tile__ph">{{ c.name|slice:":1" }}</span>{% endif %}
+      <span>{{ c.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="container section">
+  <div class="section__head"><h2>Featured</h2>
+    <div class="carousel-ctrl"><button class="icon-btn" data-carousel-prev="feat" aria-label="Scroll left">‹</button><button class="icon-btn" data-carousel-next="feat" aria-label="Scroll right">›</button></div>
+  </div>
+  <div class="carousel" data-carousel="feat">
+    {% for p in featured %}<div class="carousel__item">{% include "partials/product_card.html" %}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="container section">
+  <div class="section__head"><h2>New arrivals</h2><a href="{% url 'store:products' %}">View all</a></div>
+  {% if new_arrivals %}
+  <div class="grid">{% for p in new_arrivals %}{% include "partials/product_card.html" %}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><p>No products yet. Add your first product in the dashboard.</p>{% if user.is_staff %}<a class="btn btn--primary" href="{% url 'dash:product_new' %}">Add a product</a>{% endif %}</div>
+  {% endif %}
+</section>
+{% endblock %}

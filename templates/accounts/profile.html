@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}My account - {{ company.name }}{% endblock %}
+{% block content %}
+<section class="container section">
+  <div class="section__head"><div><h1>Hello, {{ user.display_name }}</h1><p class="muted">{{ user.email }} · {{ user.phone }}</p></div>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn--outline">Log out</button></form></div>
+  <h2>My orders</h2>
+  {% for o in orders %}
+  <div class="card order-card"><div class="order-card__head"><strong>#{{ o.number }}</strong><span class="badge">{{ o.get_status_display }}</span><span class="muted">{{ o.created_at|date:"d M Y" }}</span><strong>{{ o.total|money }}</strong></div>
+    <div class="muted">{% for i in o.items.all %}{{ i.name }} × {{ i.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
+  {% empty %}<div class="empty"><p>You haven’t placed an order yet.</p><a class="btn btn--primary" href="{% url 'store:products' %}">Start shopping</a></div>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% if m.kind == "video" %}
+  {% if m.embed_url %}<iframe src="{{ m.embed_url }}" title="Product video" allowfullscreen loading="lazy"></iframe>
+  {% else %}<video src="{{ m.src }}" controls playsinline preload="metadata"></video>{% endif %}
+{% else %}<img src="{{ m.src }}" alt="{{ m.alt|default:'' }}">{% endif %}

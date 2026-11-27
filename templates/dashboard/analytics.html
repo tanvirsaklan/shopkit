@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block heading %}Traffic &amp; Meta analytics{% endblock %}
+{% block content %}
+<div class="range">
+  <a href="?days=7" {% if days == 7 %}class="is-active"{% endif %}>7 days</a><a href="?days=30" {% if days == 30 %}class="is-active"{% endif %}>30 days</a><a href="?days=90" {% if days == 90 %}class="is-active"{% endif %}>90 days</a><a href="?days=365" {% if days == 365 %}class="is-active"{% endif %}>1 year</a>
+</div>
+<div class="kpis">
+  <div class="kpi"><span>Visitors</span><strong>{{ data.kpi.visitors }}</strong></div>
+  <div class="kpi"><span>Page views</span><strong>{{ data.kpi.pageviews }}</strong></div>
+  <div class="kpi"><span>Purchases</span><strong>{{ data.kpi.purchases }}</strong></div>
+  <div class="kpi"><span>Conversion rate</span><strong>{{ data.kpi.conversion }}%</strong></div>
+</div>
+<div class="card meta-status">
+  <h3>Meta connection</h3>
+  <p>
+    Browser Pixel: <span class="badge {% if data.meta.enabled %}badge--ok{% else %}badge--out{% endif %}">{% if data.meta.enabled %}on{% else %}off — set META_PIXEL_ID{% endif %}</span>
+    Conversions API: <span class="badge {% if data.meta.capi %}badge--ok{% else %}badge--out{% endif %}">{% if data.meta.capi %}on{% else %}off — set META_ACCESS_TOKEN{% endif %}</span>
+    {% if data.meta.test_mode %}<span class="badge badge--warn">Test mode (META_TEST_EVENT_CODE set)</span>{% endif %}
+  </p>
+  <p class="muted">Events sent to Meta: <strong>{{ data.meta.ok }}</strong> · failed: <strong>{{ data.meta.err }}</strong> · not sent: <strong>{{ data.meta.skipped }}</strong>. Every event carries the same event ID in the browser and on the server, so numbers here and in Meta Events Manager line up.</p>
+</div>
+<div class="charts">
+  <div class="card chart chart--wide"><h3>Visitors &amp; page views</h3><div class="chart__box"><canvas id="c-traffic"></canvas></div></div>
+  <div class="card chart"><h3>Shopping funnel (unique sessions)</h3><div class="chart__box"><canvas id="c-funnel"></canvas></div></div>
+  <div class="card chart"><h3>Where visitors come from</h3><div class="chart__box"><canvas id="c-src"></canvas></div></div>
+  <div class="card chart"><h3>Chat icon clicks</h3><div class="chart__box"><canvas id="c-chat"></canvas></div></div>
+  <div class="card chart"><h3>Inbound Meta messages (webhook)</h3><div class="chart__box"><canvas id="c-inbound"></canvas></div></div>
+</div>
+<div class="two-col">
+  <div class="card"><h3>Most viewed products</h3><table class="table"><tbody>{% for v in data.viewed %}<tr><td>{{ v.label }}</td><td>{{ v.n }}</td></tr>{% empty %}<tr><td class="muted">No views yet.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card"><h3>Top searches</h3><table class="table"><tbody>{% for v in data.searches %}<tr><td>{{ v.label }}</td><td>{{ v.n }}</td></tr>{% empty %}<tr><td class="muted">No searches yet.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{{ data|json_script:"dash-data" }}
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script src="{% static 'js/charts.js' %}" defer data-page="analytics"></script>{% endblock %}

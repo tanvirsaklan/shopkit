@@ -1,0 +1,30 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container footer__grid">
+    <div>
+      <div class="brand brand--footer"><img src="{% static 'images/logo/logo-64.png' %}" width="36" height="36" alt=""><span class="brand__name">{{ company.name }}</span></div>
+      <p class="muted">{{ company.about|default:company.tagline }}</p>
+      <div class="social">
+        {% if company.facebook_url %}<a href="{{ company.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        {% if company.instagram_url %}<a href="{{ company.instagram_url }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+        {% if company.youtube_url %}<a href="{{ company.youtube_url }}" target="_blank" rel="noopener">YouTube</a>{% endif %}
+        {% if company.tiktok_url %}<a href="{{ company.tiktok_url }}" target="_blank" rel="noopener">TikTok</a>{% endif %}
+        {% if company.twitter_url %}<a href="{{ company.twitter_url }}" target="_blank" rel="noopener">X / Twitter</a>{% endif %}
+      </div>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <ul class="plain"><li><a href="{% url 'store:products' %}">All products</a></li><li><a href="{% url 'store:cart' %}">Cart</a></li><li><a href="{% url 'accounts:profile' %}">My orders</a></li></ul>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <address class="plain">
+        {% if company.address %}{{ company.address }}<br>{% endif %}
+        {% if company.city %}{{ company.city }}{% if company.country %}, {{ company.country }}{% endif %}<br>{% endif %}
+        {% if company.phone %}<a href="tel:{{ company.phone }}">{{ company.phone }}</a><br>{% endif %}
+        {% if company.email %}<a href="mailto:{{ company.email }}">{{ company.email }}</a>{% endif %}
+      </address>
+    </div>
+  </div>
+  <div class="footer__bottom"><div class="container">© {% now "Y" %} {{ company.legal_name }}{% if company.tax_id %} · Tax ID {{ company.tax_id }}{% endif %}</div></div>
+</footer>
